@@ -34,7 +34,6 @@ With lazy.nvim:
 ```lua
 {
   "ayghri/tmux-chat.nvim",
-  dev = true, -- use the local checkout from `dev.path`
   dependencies = { "nvim-telescope/telescope.nvim" },
   cmd = { "TmuxChat", "TmuxChatTarget" },
   keys = {
