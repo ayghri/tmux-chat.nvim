@@ -22,6 +22,7 @@ mkdir "$tmp/proj"
 printf 'def add(a, b):\n    total = a + b\n    return total\n\nprint(add(1, 2))\n' > "$tmp/proj/calc.py"
 cat > "$tmp/init.lua" <<L
 vim.o.swapfile = false
+vim.g.mapleader = " "
 for _, p in ipairs({ "$root", "$lazy/plenary.nvim", "$lazy/telescope.nvim" }) do vim.opt.rtp:append(p) end
 vim.keymap.set("x", "<Space>a", function() require("tmux-chat").open() end)
 L
@@ -35,7 +36,9 @@ s=$(screen); [[ ${SHOW:-} ]] && echo "$s"
 check "picker lists panes" "bot:0.0" "$s"
 equals "picker hides Neovim's own pane" 0 "$(grep -c 'nv:0.0' <<<"$s")"
 nv -l "bot:0.0"; sleep 0.5
-check "picker previews the pane" "BOT READY" "$(screen)"
+s=$(screen)
+check "picker previews the end of the pane" "BOT READY" "$s"
+equals "picker shows no errors" 0 "$(grep -cE 'Invalid|traceback|Press ENTER' <<<"$s")"
 nv Enter; sleep 1
 nv -l "Explain this"; nv Enter; nv -l "second line"; sleep 0.5
 s=$(screen); [[ ${SHOW:-} ]] && echo "$s"
@@ -44,7 +47,7 @@ check "snippet has real line numbers" "3     return total" "$s"
 equals "nothing sent while typing" "" "$(cat "$tmp/log" 2>/dev/null)"
 nv Escape; sleep 0.3; nv Enter; sleep 0.6
 equals "plain Enter does not send" "" "$(cat "$tmp/log" 2>/dev/null)"
-nv C-s; sleep 1.2
+nv Space a s; sleep 1.2
 log=$(cat "$tmp/log" 2>/dev/null)
 check "instructions, reference, snippet in one paste" \
   'x1b[200~Explain this\rsecond line\r\rcalc.py:2-3\r```python\r    total = a + b\r    return total\r```\x1b[201~' "$log"
@@ -55,12 +58,12 @@ check "compose window closed" "sent to bot:0.0" "$(screen)"
 nv g g w v e Space a; sleep 0.8
 s=$(screen)
 check "target is remembered" "Instructions" "$s"
-nv Escape; sleep 0.3; nv C-s; sleep 1.2
+nv Escape; sleep 0.3; nv Space a s; sleep 1.2
 check "charwise selection, no instructions" '200~calc.py:1\r```python\radd\r```' "$(cat "$tmp/log")"
 
 : > "$tmp/log"
 t copy-mode -t bot
-nv -l ":4,5TmuxChat"; nv Enter; sleep 0.8; nv Escape; sleep 0.3; nv C-s; sleep 1.2
+nv -l ":4,5TmuxChat"; nv Enter; sleep 0.8; nv Escape; sleep 0.3; nv Space a s; sleep 1.2
 check "command range, target in copy mode" 'calc.py:4-5\r```python\r\rprint(add(1, 2))\r```' "$(cat "$tmp/log")"
 check "Enter reaches a pane that was in copy mode" "b'\\r'" "$(tail -1 "$tmp/log")"
 
@@ -73,7 +76,7 @@ nv g g V Space a; sleep 0.8
 check "compose uses the new target" "→ bot-old:0.0" "$(screen)"
 nv Escape; sleep 0.3; nv -l ":TmuxChatTarget bot"; nv Enter; sleep 0.4
 check "target changes while composing" "→ bot:0.0" "$(screen)"
-nv C-s; sleep 1.2
+nv Space a s; sleep 1.2
 check "message goes to the changed target" "calc.py:1" "$(cat "$tmp/log")"
 nv g g V Space a; sleep 0.8; nv Escape; sleep 0.3
 nv -l ":TmuxChatTarget"; nv Enter; sleep 0.8; nv -l "bot-old:"; sleep 0.4; nv Enter; sleep 0.6
@@ -81,7 +84,7 @@ check "picker changes the target while composing" "→ bot-old:0.0" "$(screen)"
 nv Escape; nv -l ":TmuxChatTarget bot"; nv Enter; sleep 0.3; nv q; sleep 0.3
 
 nv g g V Space a; sleep 0.8; nv -l "keep me"; nv Escape; sleep 0.3
-t kill-session -t =bot; sleep 0.3; nv C-s; sleep 1
+t kill-session -t =bot; sleep 0.3; nv Space a s; sleep 1
 check "draft survives a failed send" "keep me" "$(screen)"
 nv q; sleep 0.3
 equals "q closes both windows" 0 "$(screen | grep -c '╭')"

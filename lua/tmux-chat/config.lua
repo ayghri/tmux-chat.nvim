@@ -24,7 +24,7 @@ M.defaults = {
   border = "rounded",
   -- Normal-mode keys in the compose window.
   keys = {
-    send = { "<C-s>" },
+    send = { "<leader>as" },
     close = { "q" },
     switch = { "<Tab>" },
   },

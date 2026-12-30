@@ -4,7 +4,8 @@ import sys
 import tty
 
 tty.setraw(0)
-sys.stdout.write("\x1b[?2004hBOT READY\r\n")
+# More than one line, so the picker preview has to scroll.
+sys.stdout.write("\x1b[?2004h" + "history\r\n" * 35 + "BOT READY\r\n")
 sys.stdout.flush()
 while True:
     data = os.read(0, 65536)

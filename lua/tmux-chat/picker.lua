@@ -29,9 +29,15 @@ function M.pick(on_choice)
     previewer = require("telescope.previewers").new_buffer_previewer({
       title = "Pane",
       define_preview = function(self, entry)
+        local buf, win = self.state.bufnr, self.state.winid
         local lines = tmux.capture(entry.value.id)
-        vim.api.nvim_buf_set_lines(self.state.bufnr, 0, -1, false, lines)
-        vim.api.nvim_win_set_cursor(self.state.winid, { #lines, 0 })
+        vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+        -- Telescope shows the buffer in a scheduled callback, after this one.
+        vim.schedule(function()
+          if vim.api.nvim_win_is_valid(win) and vim.api.nvim_win_get_buf(win) == buf then
+            vim.api.nvim_win_set_cursor(win, { #lines, 0 })
+          end
+        end)
       end,
     }),
     attach_mappings = function(prompt_bufnr)

@@ -5,7 +5,8 @@ Send selected code, with instructions, to a chatbot running in a tmux pane
 1. Select some code and call the plugin.
 2. Choose the tmux pane in Telescope (if not already set).
 3. Write instructions next to the snippet, in a normal Vim buffer.
-4. Press `Ctrl+s` in normal mode to send.
+4. Press `<leader>as` in normal mode to send, or `q` in normal mode to close the
+   window without sending.
 
 The chatbot receives the instructions, then the location and the snippet:
 
@@ -60,12 +61,13 @@ With lazy.nvim:
 
 | Key (normal mode) | Action                                  |
 | ----------------- | --------------------------------------- |
-| `Ctrl+s`          | Send                                    |
+| `<leader>as`      | Send                                    |
 | `Tab`             | Switch between instructions and snippet |
 | `q`               | Close and discard the instructions      |
 
-Change them with `keys`, for example `keys = { send = "<leader><CR>" }`. Inside
-tmux, `<C-CR>` only works with `set -s extended-keys on` in `tmux.conf`.
+These are the defaults. Change them with `keys`, for example
+`keys = { send = "<C-CR>", close = "<Esc>" }`. Inside tmux, `<C-CR>` only works
+with `set -s extended-keys on` in `tmux.conf`.
 
 If sending fails, the window stays open with your instructions.
 
